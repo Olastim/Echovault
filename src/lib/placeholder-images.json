@@ -1,3 +1,70 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "user-avatar-1",
+      "description": "Avatar for user 1",
+      "imageUrl": "https://picsum.photos/seed/101/100/100",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "user-avatar-2",
+      "description": "Avatar for user 2",
+      "imageUrl": "https://picsum.photos/seed/102/100/100",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "user-avatar-3",
+      "description": "Avatar for user 3",
+      "imageUrl": "https://picsum.photos/seed/103/100/100",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "user-avatar-4",
+      "description": "Avatar for user 4",
+      "imageUrl": "https://picsum.photos/seed/104/100/100",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "post-image-1",
+      "description": "Image for a post about technology",
+      "imageUrl": "https://picsum.photos/seed/201/800/600",
+      "imageHint": "technology abstract"
+    },
+    {
+      "id": "post-image-2",
+      "description": "Image for a post about art",
+      "imageUrl": "https://picsum.photos/seed/202/800/600",
+      "imageHint": "art abstract"
+    },
+    {
+      "id": "post-image-3",
+      "description": "Image for a post about poetry",
+      "imageUrl": "https://picsum.photos/seed/203/800/600",
+      "imageHint": "nature landscape"
+    },
+    {
+      "id": "post-image-4",
+      "description": "Image for a post about motivation",
+      "imageUrl": "https://picsum.photos/seed/204/800/600",
+      "imageHint": "mountain sunrise"
+    },
+    {
+      "id": "team-member-1",
+      "description": "Team member 1 portrait",
+      "imageUrl": "https://picsum.photos/seed/301/200/200",
+      "imageHint": "professional headshot"
+    },
+    {
+      "id": "team-member-2",
+      "description": "Team member 2 portrait",
+      "imageUrl": "https://picsum.photos/seed/302/200/200",
+      "imageHint": "professional headshot"
+    },
+    {
+      "id": "team-member-3",
+      "description": "Team member 3 portrait",
+      "imageUrl": "https://picsum.photos/seed/303/200/200",
+      "imageHint": "professional headshot"
+    }
+  ]
 }
