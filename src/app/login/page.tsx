@@ -1,8 +1,15 @@
+'use client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Wallet, LogIn } from 'lucide-react';
+import { Wallet } from 'lucide-react';
 import Link from 'next/link';
+import { initiateSocialSignIn } from '@/firebase/auth/social-signin';
+import { useAuth } from '@/firebase';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { useUser } from '@/firebase';
+
 
 const GoogleIcon = () => (
     <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512">
@@ -17,6 +24,19 @@ const TwitterIcon = () => (
 )
 
 export default function LoginPage() {
+  const auth = useAuth();
+  const router = useRouter();
+  const { user, isUserLoading } = useUser();
+  const handleSignIn = (provider: 'google' | 'twitter') => {
+    initiateSocialSignIn(auth, provider);
+  };
+  
+  useEffect(() => {
+    if (!isUserLoading && user) {
+      router.push('/dashboard');
+    }
+  }, [user, isUserLoading, router]);
+  
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-14rem)] py-12 px-4 sm:px-6 lg:px-8">
       <Card className="w-full max-w-md">
@@ -25,11 +45,11 @@ export default function LoginPage() {
           <CardDescription>Log in to access your vault and mint new posts.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Button variant="outline" className="w-full">
+          <Button variant="outline" className="w-full" onClick={() => handleSignIn('google')}>
             <GoogleIcon />
             Continue with Google
           </Button>
-          <Button variant="outline" className="w-full">
+          <Button variant="outline" className="w-full" onClick={() => handleSignIn('twitter')}>
             <TwitterIcon />
             Continue with X
           </Button>

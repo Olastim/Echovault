@@ -4,46 +4,38 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
       "type": "object",
-      "description": "Represents a user account in EchoVault, linked to their X (Twitter) account.",
+      "description": "Represents a user account in EchoVault, linked to their social accounts.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the User entity."
+          "description": "Unique identifier for the User entity (Firebase UID)."
         },
-        "twitterId": {
+        "displayName": {
           "type": "string",
-          "description": "The user's ID on X (Twitter)."
+          "description": "The user's display name."
         },
-        "name": {
+        "email": {
           "type": "string",
-          "description": "The user's display name on X (Twitter)."
+          "format": "email",
+          "description": "The user's email address."
         },
-        "username": {
+        "photoURL": {
           "type": "string",
-          "description": "The user's username (handle) on X (Twitter)."
+          "format": "uri",
+          "description": "URL of the user's profile picture."
         },
-        "profileImage": {
+        "twitterHandle": {
           "type": "string",
-          "description": "URL of the user's profile image on X (Twitter).",
-          "format": "uri"
+          "description": "The user's X (Twitter) handle, if connected."
         },
-        "accessToken": {
+        "walletAddress": {
           "type": "string",
-          "description": "OAuth 2.0 access token for the user's X (Twitter) account."
-        },
-        "refreshToken": {
-          "type": "string",
-          "description": "OAuth 2.0 refresh token for the user's X (Twitter) account."
+          "description": "The user's associated crypto wallet address."
         }
       },
       "required": [
         "id",
-        "twitterId",
-        "name",
-        "username",
-        "profileImage",
-        "accessToken",
-        "refreshToken"
+        "displayName"
       ]
     },
     "Post": {
@@ -58,7 +50,7 @@
         },
         "userId": {
           "type": "string",
-          "description": "Reference to the User who owns this post. (Relationship: User 1:N Post)"
+          "description": "Reference to the User who owns this post. (Firebase UID)"
         },
         "tweetId": {
           "type": "string",
@@ -106,8 +98,8 @@
   },
   "auth": {
     "providers": [
-      "password",
-      "anonymous"
+      "google.com",
+      "twitter.com"
     ]
   },
   "firestore": {
@@ -119,7 +111,7 @@
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Stores user account information, including Twitter credentials. The 'userId' is the Firebase Authentication UID.",
+          "description": "Stores user profile information. The 'userId' is the Firebase Authentication UID.",
           "params": [
             {
               "name": "userId",
@@ -135,7 +127,7 @@
           "schema": {
             "$ref": "#/backend/entities/Post"
           },
-          "description": "Stores social media posts (tweets) fetched from a user's X (Twitter) account. Includes denormalized 'userId' for authorization independence.",
+          "description": "Stores social media posts fetched from a user's account.",
           "params": [
             {
               "name": "userId",
@@ -148,7 +140,6 @@
           ]
         }
       }
-    ],
-    "reasoning": "The Firestore structure prioritizes authorization independence and efficient data retrieval for the EchoVault application. User data and associated posts are stored in hierarchical paths under the `/users/{userId}` collection, providing clear ownership and simplifying security rules. This structure avoids complex `get()` calls in security rules, enabling atomic operations (transactions/batches) and improving debuggability.\n\nThe structure uses Path-Based ownership for managing user-generated content (posts). Each user has a dedicated collection of posts (`/users/{userId}/posts/{postId}`), making it easy to enforce ownership-based access control. This approach supports the required QAPs (Rules are not Filters) by allowing secure `list` operations within a user's posts, as the rules can simply check if the `request.auth.uid` matches the `userId` in the path.\n\nTo further enhance authorization independence, consider denormalizing user-related data (e.g., username, profile image) within the `Post` documents. This would eliminate the need to fetch user data when displaying posts and streamline the minting process. If collaborative features are introduced in the future (e.g., shared vaults), a Membership Map (`members: {uid1: \"role\", uid2: \"role\"}`) can be added to the vault document for managing access control, ensuring that authorization context is readily available and independent."
+    ]
   }
 }
