@@ -1,0 +1,154 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user account in EchoVault, linked to their X (Twitter) account.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "twitterId": {
+          "type": "string",
+          "description": "The user's ID on X (Twitter)."
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's display name on X (Twitter)."
+        },
+        "username": {
+          "type": "string",
+          "description": "The user's username (handle) on X (Twitter)."
+        },
+        "profileImage": {
+          "type": "string",
+          "description": "URL of the user's profile image on X (Twitter).",
+          "format": "uri"
+        },
+        "accessToken": {
+          "type": "string",
+          "description": "OAuth 2.0 access token for the user's X (Twitter) account."
+        },
+        "refreshToken": {
+          "type": "string",
+          "description": "OAuth 2.0 refresh token for the user's X (Twitter) account."
+        }
+      },
+      "required": [
+        "id",
+        "twitterId",
+        "name",
+        "username",
+        "profileImage",
+        "accessToken",
+        "refreshToken"
+      ]
+    },
+    "Post": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Post",
+      "type": "object",
+      "description": "Represents a social media post (tweet) fetched from a user's X (Twitter) account.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Post entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who owns this post. (Relationship: User 1:N Post)"
+        },
+        "tweetId": {
+          "type": "string",
+          "description": "The ID of the tweet on X (Twitter)."
+        },
+        "text": {
+          "type": "string",
+          "description": "The text content of the tweet."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The date and time when the tweet was created.",
+          "format": "date-time"
+        },
+        "media": {
+          "type": "string",
+          "description": "URL of the media (image, video) associated with the tweet, if any.",
+          "format": "uri"
+        },
+        "likes": {
+          "type": "number",
+          "description": "The number of likes the tweet has received."
+        },
+        "reposts": {
+          "type": "number",
+          "description": "The number of reposts (retweets) the tweet has received."
+        },
+        "minted": {
+          "type": "boolean",
+          "description": "Indicates whether this post has been minted as an NFT.",
+          "format": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "tweetId",
+        "text",
+        "createdAt",
+        "likes",
+        "reposts",
+        "minted"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user account information, including Twitter credentials. The 'userId' is the Firebase Authentication UID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Authentication UID of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/posts/{postId}",
+        "definition": {
+          "entityName": "Post",
+          "schema": {
+            "$ref": "#/backend/entities/Post"
+          },
+          "description": "Stores social media posts (tweets) fetched from a user's X (Twitter) account. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Authentication UID of the user who owns the post."
+            },
+            {
+              "name": "postId",
+              "description": "Unique identifier for the post."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure prioritizes authorization independence and efficient data retrieval for the EchoVault application. User data and associated posts are stored in hierarchical paths under the `/users/{userId}` collection, providing clear ownership and simplifying security rules. This structure avoids complex `get()` calls in security rules, enabling atomic operations (transactions/batches) and improving debuggability.\n\nThe structure uses Path-Based ownership for managing user-generated content (posts). Each user has a dedicated collection of posts (`/users/{userId}/posts/{postId}`), making it easy to enforce ownership-based access control. This approach supports the required QAPs (Rules are not Filters) by allowing secure `list` operations within a user's posts, as the rules can simply check if the `request.auth.uid` matches the `userId` in the path.\n\nTo further enhance authorization independence, consider denormalizing user-related data (e.g., username, profile image) within the `Post` documents. This would eliminate the need to fetch user data when displaying posts and streamline the minting process. If collaborative features are introduced in the future (e.g., shared vaults), a Membership Map (`members: {uid1: \"role\", uid2: \"role\"}`) can be added to the vault document for managing access control, ensuring that authorization context is readily available and independent."
+  }
+}

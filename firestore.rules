@@ -1,0 +1,87 @@
+/**
+ * @fileoverview Firestore Security Rules for EchoVault.
+ *
+ * Core Philosophy: This ruleset enforces a strict user-ownership model, ensuring that only authenticated users can access their own data. All user-related data is nested under the /users/{userId} collection.
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores user account information. 'userId' MUST match the Firebase auth UID.
+ * - /users/{userId}/posts/{postId}: Stores social media posts (tweets) fetched from a user's X (Twitter) account. 'userId' MUST match the parent user's UID.
+ *
+ * Key Security Decisions:
+ * - User listing is explicitly disallowed to prevent unauthorized enumeration.
+ * - Write operations on user and post collections are strictly controlled by user ownership.
+ *
+ * Denormalization for Authorization: The 'Post' documents under /users/{userId}/posts/{postId} are associated with the user via the path.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Checks if the request is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the authenticated user's UID matches the provided userId.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the authenticated user is the owner of an existing document.
+     * This function combines the ownership check with the existence check.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    match /users/{userId} {
+      /**
+       * @description Controls access to user documents.
+       * @path /users/{userId}
+       * @allow (create) User with matching UID can create their own document.
+       * @allow (get) User can get their own document.
+       * @allow (update) User can update their own document.
+       * @allow (delete) User can delete their own document.
+       * @deny (create) User cannot create a document with a mismatched UID.
+       * @deny (get) User cannot get another user's document.
+       * @deny (update) User cannot update another user's document.
+       * @deny (delete) User cannot delete another user's document.
+       * @principle Enforces document ownership for all operations.
+       */
+
+      allow get: if isOwner(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) && request.resource.data.id == request.auth.uid;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    match /users/{userId}/posts/{postId} {
+      /**
+       * @description Controls access to post documents nested under a user.
+       * @path /users/{userId}/posts/{postId}
+       * @allow (create) User with matching UID can create a post under their document.
+       * @allow (get) User can get their own post.
+       * @allow (update) User can update their own post.
+       * @allow (delete) User can delete their own post.
+       * @deny (create) User cannot create a post under another user's document.
+       * @deny (get) User cannot get another user's post.
+       * @deny (update) User cannot update another user's post.
+       * @deny (delete) User cannot delete another user's post.
+       * @principle Enforces document ownership for all operations on posts.
+       */
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}
